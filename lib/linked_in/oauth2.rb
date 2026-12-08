@@ -199,6 +199,9 @@ module LinkedIn
       options[:site] = LinkedIn.config.site
       options[:token_url] = LinkedIn.config.token_url
       options[:authorize_url] = LinkedIn.config.authorize_url
+      # LinkedIn requires client credentials in the POST body. oauth2 2.x
+      # defaults to :basic_auth (Authorization header), so set it explicitly.
+      options[:auth_scheme] = :request_body
       return options.merge custom_options
     end
 

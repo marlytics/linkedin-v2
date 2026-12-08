@@ -30,11 +30,17 @@ describe LinkedIn::OAuth2 do
     it "assigned the token_url option" do
       expect(subject.options[:token_url]).to eq token_url
     end
+    it "sends client credentials in the request body by default" do
+      expect(subject.options[:auth_scheme]).to eq :request_body
+    end
   end
 
   shared_examples "options take" do
     it "overrides default options" do
       expect(subject.options[:raise_errors]).to eq false
+    end
+    it "allows the auth_scheme default to be overridden" do
+      expect(subject.options[:auth_scheme]).to eq :basic_auth
     end
     it "sets new options" do
       expect(subject.options[:new_opt]).to eq "custom option"
@@ -53,6 +59,7 @@ describe LinkedIn::OAuth2 do
 
     let(:options) do
       return {raise_errors: false,
+              auth_scheme: :basic_auth,
               new_opt: "custom option"}
     end
 

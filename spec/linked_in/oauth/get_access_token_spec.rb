@@ -51,6 +51,26 @@ describe "Get OAuth2 Access Token" do
     include_examples "Success Access Token Fetch", code
   end
 
+  context "When exchanging the code for a token" do
+    it "sends client credentials in the request body, not a Basic auth header" do
+      token_url = LinkedIn.config.site + LinkedIn.config.token_url
+      stub = stub_request(:post, token_url)
+        .with { |req|
+          body = URI.decode_www_form(req.body).to_h
+          body["client_id"] == client_id &&
+            body["client_secret"] == client_secret &&
+            req.headers["Authorization"].nil?
+        }
+        .to_return(status: 200,
+                   body: '{"access_token":"dummy_token","expires_in":5184000}',
+                   headers: {"Content-Type" => "application/json"})
+
+      subject.get_access_token(code)
+
+      expect(stub).to have_been_requested
+    end
+  end
+
   context "When no code is given" do
     let(:msg) {LinkedIn::ErrorMessages.no_auth_code}
     include_examples "Raises InvalidRequest"
